@@ -1525,7 +1525,7 @@ const BLOCKS=/^(P|DIV|H2|H3|UL|OL|BLOCKQUOTE|HR)$/;
 function wrapLoose(box){let run=null;[...box.childNodes].forEach(n=>{const inline=n.nodeType===3?n.nodeValue.length>0:(n.nodeType===1&&!BLOCKS.test(n.tagName));
   if(inline){if(!run){run=document.createElement("p");box.insertBefore(run,n)}run.appendChild(n)}else run=null});
   if(!box.firstChild)box.innerHTML="<p><br></p>"}
-function bodyEmpty(){const b=$("n-body");return !b.innerText.trim()&&!b.querySelector("li,hr")}
+function bodyEmpty(){const b=$("n-body");return !b.innerText.trim()&&!b.querySelector("li,hr,img")} // a picture on its own counts as content
 function markEmpty(){$("n-body").classList.toggle("is-empty",bodyEmpty())}
 // a new list started next to another list joins it; split it off so bullets and checkboxes stay separate
 function splitAtCaret(wantChecks){const li=closestIn("li");if(!li)return;const ul=li.parentElement;if(ul.tagName!=="UL")return;
@@ -1545,9 +1545,10 @@ function showNote(){
 }
 function noteMeta(n){$("n-meta").textContent="Created "+new Date(n.created).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})+" · Edited "+new Date(n.updated).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
 function noteCount(){const t=$("n-body").innerText.trim(),w=t?t.split(/\s+/).length:0;const items=$("n-body").querySelectorAll("ul.checks>li"),done=$("n-body").querySelectorAll('ul.checks>li[data-done="1"]');
-  $("n-count").textContent=w+" word"+(w===1?"":"s")+(items.length?" · "+done.length+" of "+items.length+" checked":"")}
+  const pics=$("n-body").querySelectorAll("img").length;
+  $("n-count").textContent=w+" word"+(w===1?"":"s")+(pics?" · "+pics+" picture"+(pics===1?"":"s"):"")+(items.length?" · "+done.length+" of "+items.length+" checked":"")}
 async function saveNoteNow(n){if(db){const {id,...b}=n;await db.collection("notes").doc(id).set(b)}else await persist()}
-function noteChanged(){noteDirty=true;$("n-saved").textContent="Saving…";noteCount();clearTimeout(noteT);noteT=setTimeout(flushNote,700)}
+function noteChanged(){noteDirty=true;markEmpty();$("n-saved").textContent="Saving…";noteCount();clearTimeout(noteT);noteT=setTimeout(flushNote,700)}
 function flushNote(){
   clearTimeout(noteT);const n=noteById(curNote);if(!n||!noteDirty)return;noteDirty=false;
   n.title=$("n-title").value.trim();n.html=cleanHTML($("n-body").innerHTML);n.updated=Date.now();
