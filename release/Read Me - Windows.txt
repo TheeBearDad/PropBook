@@ -216,6 +216,9 @@ OPEN AT SIGN-IN AND THE TASKBAR
   and choose "Pin to taskbar". The pin uses the PropBook icon and starts
   PropBook. If you pinned an older version and the pin shows the Edge or
   Chrome icon, unpin that one and pin it again.
+  Since 3.6, PropBook opens in its own window, so the taskbar, Alt+Tab and
+  pins always show the PropBook icon. It remembers where you left the window
+  and how big it was.
 
 SHARING PROPBOOK
   The download contains no personal data. Your journal lives only in the
@@ -233,6 +236,8 @@ CHANGING THE ICON
   > Browse, and pick an .ico file (PropBook.ico is included here).
 
 REQUIREMENTS
-  Microsoft Edge (built into Windows 10 and 11), Google Chrome or Brave.
-  The app uses it only to draw the window; it does not open your normal
-  browser or touch your browser history.
+  Windows 10 or 11. PropBook draws its window with Microsoft WebView2, which
+  is built into Windows 11 and comes with Edge on Windows 10. It does not
+  open your normal browser or touch your browser history.
+  If WebView2 is missing, PropBook opens in an Edge, Chrome or Brave app
+  window instead.

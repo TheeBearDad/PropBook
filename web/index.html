@@ -914,7 +914,8 @@ function effectiveDark(){return themePref==="dark"||(themePref==="system"&&darkM
 function applyTheme(){const r=document.documentElement;if(themePref==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",themePref);
   const dark=effectiveDark(),b=document.getElementById("btn-theme"),lab="Switch to "+(dark?"light":"dark")+" mode";
   if(b){b.innerHTML=dark?SUN:MOON;b.setAttribute("aria-label",lab);b.title=lab}
-  document.querySelectorAll('input[name="appear"]').forEach(x=>x.checked=x.value===themePref)}
+  document.querySelectorAll('input[name="appear"]').forEach(x=>x.checked=x.value===themePref);
+  if(typeof window.pbTitleBar==="function")window.pbTitleBar(dark).catch(()=>{})} // PropBook's own window on Windows: match its title bar
 function setTheme(v){themePref=v;applyTheme();try{localStorage.setItem("mfj.theme",v)}catch(e){}if(DESK)persist()}
 darkMQ.addEventListener("change",applyTheme);applyTheme();
 function api(path,opts){opts=opts||{};opts.headers=Object.assign({"X-Token":DESK.token},opts.headers||{});return fetch(path,opts).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r})}
@@ -1723,6 +1724,10 @@ function feedName(id){const f=allFeeds().find(x=>x.id===id);return f?f.name:"New
 function seenAt(){try{return +localStorage.getItem("pb.news.seen")||0}catch(e){return 0}}
 function setSeen(t){try{localStorage.setItem("pb.news.seen",String(t))}catch(e){}}
 function openSite(u){if(DESK)api("/api/openurl?u="+encodeURIComponent(u)).catch(()=>toast("Couldn't open the browser."));else window.open(u,"_blank","noopener")}
+// In the desktop app, web links open in your normal browser (not a bare popup window inside PropBook)
+if(DESK){window.open=function(u){if(u&&/^https?:/i.test(String(u)))openSite(String(u));return null};
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[target="_blank"][href]');
+    if(a&&/^https?:/i.test(a.href)&&!a.closest("[contenteditable=true]")){e.preventDefault();openSite(a.href)}},true)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-site]");if(b){e.preventDefault();openSite(b.dataset.site)}});
 function ago(ms){const s=(Date.now()-ms)/1000;return s<60?"just now":s<3600?Math.round(s/60)+" min ago":s<86400?Math.round(s/3600)+" h ago":Math.round(s/86400)+" days ago"}
 

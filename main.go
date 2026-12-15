@@ -40,6 +40,9 @@ var (
 	safeName = regexp.MustCompile(`[^A-Za-z0-9_.\-]`)
 )
 
+// testDataName is set only in test builds (-X main.testDataName=...), so a test copy never opens the real journal.
+var testDataName string
+
 func main() {
 	home, _ := os.UserHomeDir()
 	docs := filepath.Join(home, "Documents")
@@ -47,7 +50,9 @@ func main() {
 		docs = home
 	}
 	dataDir = filepath.Join(docs, "PropBook")
-	if v := os.Getenv("PROPBOOK_DIR"); v != "" {
+	if testDataName != "" { // test builds only (set when building): keep away from the real journal
+		dataDir = filepath.Join(docs, testDataName)
+	} else if v := os.Getenv("PROPBOOK_DIR"); v != "" {
 		dataDir = v
 	} else {
 		migrateLegacyFolder(filepath.Join(docs, "Trade Journal"))
@@ -154,6 +159,9 @@ func main() {
 	start := time.Now()
 	if upd.UpdatedFrom != "" { // just updated: make sure the old version's window has fully gone first
 		closeLeftoverWindows()
+	}
+	if runNativeWindow(url) { // Windows: PropBook's own window (returns once it's closed)
+		return
 	}
 	win, ok := openWindow(url)
 	if !ok {

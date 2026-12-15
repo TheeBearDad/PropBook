@@ -29,7 +29,7 @@ Get the latest version from **[Releases](../../releases/latest)**:
 | Windows 10/11 | `PropBook-x.y.z-Windows.zip` | Unzip it and double-click `PropBook.exe` |
 | macOS 12+ (Apple Silicon or Intel) | `PropBook-x.y.z-macOS.zip` | Unzip it, move `PropBook.app` to Applications, then right-click → Open the first time |
 
-PropBook needs Chrome, Edge or Brave installed. It uses that browser for its window.
+On Windows, PropBook opens in its own window (drawn with Microsoft WebView2, built into Windows 10/11). On macOS it needs Chrome, Edge or Brave installed and uses that browser for its window.
 Each zip has a `Read Me.txt` that explains everything, including how to install the extension.
 
 ### Install the extension
@@ -109,7 +109,7 @@ pick it up on their next check.
 
 | Path | What it is |
 |---|---|
-| `main.go`, `window.go`, `extension_link.go`, `fatal_*.go` | Desktop app: local server, app window, extension link |
+| `main.go`, `window.go`, `nativewin_windows.go`, `extension_link.go`, `fatal_*.go` | Desktop app: local server, app window (WebView2 on Windows), extension link |
 | `updater.go`, `extmanage.go` | Self-update, the built-in extension copy, and the move from "Trade Journal" |
 | `web/index.html` | The journal page |
 | `extension/` | PropBook Sync browser extension (Manifest V3) |
